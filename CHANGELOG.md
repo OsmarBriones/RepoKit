@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Added the **dependency check**: `scripts/check-dependencies.ps1` asks Thunderstore about every dependency in `manifest.json`; `publish-mod.ps1` runs it first and stops when one is not published (newer versions, deprecated packages and an unreachable Thunderstore are audit warnings). The `publish-mod` skill documents that dependencies are released first. Prompted by the first release of a mod that depends on another unpublished mod.
+
 - `create-charm` rule: a charm whose power depends on an event that can be waited for (an extraction point completing) must be a *charging* charm (`Charm.EnableCharge`, `CharmsApi.ChargeOf`/`ConsumeCharge`), so it cannot be pocketed only at the last second. First user: the Goblet.
 
 - Added the **runtime hygiene check** (`references/runtime-hygiene.md`): a short review every mod passes before it is finished (references released when a level ends, work throttled or event-driven, no allocations in hot paths, UI touched only on change, everything restored when the effect stops). Wired into `REPO_MODS_WORKSPACE.md` (completion checklist item 8), `develop-mod`, the plan template ("Runtime Hygiene Check"), the tasks template (T013) and `create-charm`; new pitfall P-010. Charm mods get `Charm.OnLevelEnded` from CharmCore and two automatic tests in `CharmRulesTests` (no static field holding game objects, no scene-wide `Find...` calls; exceptions need `// hygiene-ok: <reason>`). Prompted by a native crash when leaving a level that could not be traced to a mod.

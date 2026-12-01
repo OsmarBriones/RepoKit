@@ -4,6 +4,7 @@
     packaging, git tagging, and GitHub Actions publishing via Thunderstore CLI (tcli).
 
 .DESCRIPTION
+    0. Stops when a dependency in manifest.json is not published on Thunderstore (scripts/check-dependencies.ps1).
     1. Validates mod files (manifest.json, README.md, icon.png).
     2. Auto-generates a 256x256 thumbnail if icon.png is missing or default placeholder.
     3. Promotes ## [Unreleased] changelog section to ## [X.Y.Z] - YYYY-MM-DD.
@@ -53,6 +54,31 @@ $csproj = $csprojFiles[0]
 $modName = $projXml.Project.PropertyGroup.AssemblyName | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -First 1
 if (-not $modName) {
     $modName = [System.IO.Path]::GetFileNameWithoutExtension($csproj.Name)
+}
+
+# 1.1 Dependency gate (blocking, before anything is rewritten): every dependency must already be on Thunderstore.
+$dependencyNotes = [System.Collections.Generic.List[string]]::new()
+$dependencyCheck = Join-Path $resolvedPath 'external/RepoKit/scripts/check-dependencies.ps1'
+if (-not (Test-Path $dependencyCheck)) {
+    $dependencyCheck = Join-Path $resolvedPath '../RepoKit/scripts/check-dependencies.ps1'
+}
+if (Test-Path $dependencyCheck) {
+    Write-Host "==> Checking dependencies on Thunderstore..." -ForegroundColor Cyan
+    $dependencyShell = if (Get-Command pwsh -ErrorAction SilentlyContinue) { 'pwsh' } else { 'powershell' }
+    $dependencyOutput = @(& $dependencyShell -NoProfile -ExecutionPolicy Bypass -File $dependencyCheck -Path $resolvedPath)
+    $dependencyExit = $LASTEXITCODE
+    $dependencyOutput | ForEach-Object { Write-Host "    $_" }
+    if ($dependencyExit -eq 3) {
+        throw "Dependency check failed: publish the missing dependencies first (or fix manifest.json), then run again."
+    }
+    if ($dependencyExit -ne 0 -and $dependencyExit -ne 2) {
+        throw "Dependency check could not run (exit code $dependencyExit)."
+    }
+    foreach ($line in $dependencyOutput) {
+        if ($line -match '^(WARN|UNVERIFIED)\b') { $dependencyNotes.Add("Dependency $line") }
+    }
+} else {
+    $dependencyNotes.Add("No scripts/check-dependencies.ps1: update the RepoKit submodule so the dependency check can run.")
 }
 
 # 2. Check / Generate Icon
@@ -469,6 +495,7 @@ Write-Host "==> Verified packaged archive: $distZip" -ForegroundColor Green
 
 # 6.0 Documentation and freshness audit (non-blocking: warnings are shown in the summary)
 $auditWarnings = [System.Collections.Generic.List[string]]::new()
+foreach ($note in $dependencyNotes) { $auditWarnings.Add($note) }
 $auditEap = $ErrorActionPreference
 $ErrorActionPreference = 'Continue' # git writes expected errors to stderr (no tags yet, no upstream)
 $prevTag =& git -C $resolvedPath describe --tags --abbrev=0 2>$null

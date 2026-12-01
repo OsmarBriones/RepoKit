@@ -97,6 +97,7 @@ RepoKit provides shared skills to automate release packaging and asset preparati
    - For agents with image tools: formulates prompt for `generate_image` + runs `process-thumbnail.ps1`.
    - For text-only agents: runs `generate-procedural-icon.ps1` to produce a themed hazard badge.
 3. **`publish-mod` (`RepoKit/skills/publish-mod/SKILL.md`):**
+   - Stops when a dependency of the mod is not published on Thunderstore (`scripts/check-dependencies.ps1`): release dependencies first.
    - Automates thumbnail check/generation, version synchronization, CHANGELOG release promotion (`[Unreleased]` -> `[X.Y.Z]`), packaging, Git release tagging (`vX.Y.Z`), and automated Thunderstore publishing via GitHub Actions and Thunderstore CLI (`tcli`).
    - Script: `powershell -ExecutionPolicy Bypass -File external/RepoKit/skills/publish-mod/scripts/publish-mod.ps1 -ModPath .`
 4. **`refine-mod-concept` (`RepoKit/skills/refine-mod-concept/SKILL.md`):**

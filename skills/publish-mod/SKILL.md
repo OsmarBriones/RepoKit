@@ -38,6 +38,25 @@ Before publishing via GitHub Actions for the first time, add your **Thunderstore
 
 ---
 
+## Dependencies Come First
+
+Thunderstore installs a mod together with the packages listed in `manifest.json`, so each of them must already be published. When a mod depends on another unpublished mod of the workspace, release that one first (its own run and its own `aprobado`), check that its page is live, and only then release the dependent mod.
+
+`publish-mod.ps1` runs `scripts/check-dependencies.ps1` before it rewrites anything:
+
+- **Stops** when a dependency is malformed, or its package or version is not on Thunderstore.
+- **Warns** (audit item in the summary) when a newer version exists, the package is deprecated, or Thunderstore could not be reached. The agent resolves or justifies each one before asking for `aprobado`.
+
+Run it on its own while preparing a release:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File external/RepoKit/scripts/check-dependencies.ps1 -Path .
+```
+
+It cannot tell whether the mod was built against that version: compare it with the dependency's last release tag.
+
+---
+
 ## Pre-Release Checklist (Executed automatically by script)
 
 1. **Thumbnail Check (`icon.png`):**
