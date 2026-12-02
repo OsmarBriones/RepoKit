@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- `publish-mod.ps1` no longer stops after a successful `git push` under Windows PowerShell 5.1 (git's progress text on stderr was treated as an error, so the GitHub release was never created). The push is now judged by its exit code.
+
 - Added the **dependency check**: `scripts/check-dependencies.ps1` asks Thunderstore about every dependency in `manifest.json`; `publish-mod.ps1` runs it first and stops when one is not published (newer versions, deprecated packages and an unreachable Thunderstore are audit warnings). The `publish-mod` skill documents that dependencies are released first. Prompted by the first release of a mod that depends on another unpublished mod.
 
 - `create-charm` rule: a charm whose power depends on an event that can be waited for (an extraction point completing) must be a *charging* charm (`Charm.EnableCharge`, `CharmsApi.ChargeOf`/`ConsumeCharge`), so it cannot be pocketed only at the last second. First user: the Goblet.

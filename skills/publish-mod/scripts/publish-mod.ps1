@@ -650,7 +650,14 @@ if (-not [string]::IsNullOrWhiteSpace($localToken)) {
 # 8. Push Commits, Tags, and Create GitHub Release
 if (-not $SkipPush) {
     Write-Host "==> Pushing commits and tag $tagName to GitHub..." -ForegroundColor Cyan
-    & git -C $resolvedPath push origin master --tags
+    # git prints its progress to stderr; under Windows PowerShell 5.1 that would abort the script even on success,
+    # so judge the push by its exit code instead.
+    $pushEap = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    & git -C $resolvedPath push origin master --tags 2>&1 | ForEach-Object { Write-Host "    $_" }
+    $pushExit = $LASTEXITCODE
+    $ErrorActionPreference = $pushEap
+    if ($pushExit -ne 0) { throw "git push failed with exit code $pushExit." }
     Write-Host "==> SUCCESS: Tag $tagName pushed to GitHub!" -ForegroundColor Green
 
     # Create or update GitHub Release with attached package asset to trigger GitHub Actions
