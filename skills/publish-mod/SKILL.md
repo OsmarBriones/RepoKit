@@ -74,6 +74,7 @@ It cannot tell whether the mod was built against that version: compare it with t
    - Ensures `.github/workflows/publish.yml` is present in the mod repository and up to date.
 6. **Thunderstore Category Inference & Synchronization (`categories.txt`):**
    - Automatically detects relevant Thunderstore category slugs (`mods`, `monsters`, `serverside`, `clientside`, `ai-generated`, `quality-of-life`, `weapons`, `items`, etc.) by analyzing code, architecture, and assets.
+   - Always adds `ai-generated`: Thunderstore rejects these mods without the AI Generated category.
    - Saves them to `categories.txt` for transparent source control and passes them to GitHub Actions / `tcli` during publishing.
 
 7. **Documentation and Freshness Audit (non-blocking warnings, shown in the approval summary):**

@@ -468,6 +468,13 @@ if ($categories.Count -eq 0) {
     Write-Host "==> Using verified categories from categories.txt: $($categories -join ', ')" -ForegroundColor Green
 }
 
+# Thunderstore requires the AI Generated category on these mods: a package without it is rejected.
+if (-not $categories.Contains("ai-generated")) {
+    $categories.Add("ai-generated")
+    [System.IO.File]::WriteAllText($categoriesFile, (($categories -join "`n") + "`n"), $utf8NoBom)
+    Write-Host "    Added the required ai-generated category to categories.txt." -ForegroundColor Yellow
+}
+
 # 6. Run Packaging Script
 Write-Host "==> Building and packaging mod..." -ForegroundColor Cyan
 $packageScript = Join-Path $resolvedPath "external/RepoKit/skills/package-mod/scripts/package-mod.ps1"
