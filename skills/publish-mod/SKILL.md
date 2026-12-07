@@ -57,6 +57,22 @@ It cannot tell whether the mod was built against that version: compare it with t
 
 ---
 
+## AI Generated Category on Every Published Package
+
+Thunderstore rejects these mods when the **AI Generated** category is missing. Before every release, check all the packages the team has on Thunderstore (charms, Pockets and every other mod), not only the one being released:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File external/RepoKit/scripts/check-ai-category.ps1
+```
+
+- `OK`: it has the category and is publicly listed.
+- `NO-AI`: add the category in **Manage Package** on its Thunderstore page.
+- `HIDDEN`: it is not publicly listed (rejected or waiting for review). Open its page to read the reason; to get it reinstated, post in the `rejected-uploads` forum of the Thunderstore Discord (https://discord.thunderstore.io/).
+
+`publish-mod.ps1` runs this check and turns every `NO-AI`, `HIDDEN` or `UNVERIFIED` line into an audit item. The agent lists them in the approval summary; a release is not approved while one is left unexplained. Fixing the category of another package is done by the owner on the website.
+
+---
+
 ## Pre-Release Checklist (Executed automatically by script)
 
 1. **Thumbnail Check (`icon.png`):**
@@ -95,6 +111,7 @@ Before publishing any mod or pushing release tags, the agent MUST present all re
    - Promoted Changelog entries (`[Unreleased]` -> `[X.Y.Z]`)
    - Verified Categories (`categories.txt`)
    - Documentation and freshness audit result: every warning the script printed and how each was resolved or why it stays open
+   - AI Generated audit result (`check-ai-category.ps1`): every published package of the team, with any `NO-AI` or `HIDDEN` line and what is being done about it
    - **Embedded Thumbnail Preview (`icon.png`):** Rendered visually directly in Markdown (`![Thumbnail](file:///path/to/icon.png)`) with dimensions (`256x256`), file size, and status note (custom mod artwork vs. procedural badge placeholder).
    - **Gameplay GIF Showcase Status:** Active audit of whether a gameplay demonstration GIF is present in the repository (`assets/*.gif`, root `*.gif`) or linked inside `README.md`:
      - *If present:* State the path or URL and render a preview (`![Gameplay Preview](file:///...)`).

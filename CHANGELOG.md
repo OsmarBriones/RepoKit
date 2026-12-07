@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Added the **AI Generated audit**: `scripts/check-ai-category.ps1` lists every package the team has on Thunderstore (charms, Pockets and every other mod) and flags any without the `ai-generated` category (`NO-AI`) or missing from the public listing, i.e. rejected or under review (`HIDDEN`). `publish-mod.ps1` runs it before every release and always adds `ai-generated` to `categories.txt`; the `publish-mod` skill documents the step and how to get a rejected package reinstated. Prompted by Gold Fish and Gold Tooth being rejected for missing the category.
+
 - `publish-mod.ps1` no longer stops after a successful `git push` under Windows PowerShell 5.1 (git's progress text on stderr was treated as an error, so the GitHub release was never created). The push is now judged by its exit code.
 
 - Added the **dependency check**: `scripts/check-dependencies.ps1` asks Thunderstore about every dependency in `manifest.json`; `publish-mod.ps1` runs it first and stops when one is not published (newer versions, deprecated packages and an unreachable Thunderstore are audit warnings). The `publish-mod` skill documents that dependencies are released first. Prompted by the first release of a mod that depends on another unpublished mod.

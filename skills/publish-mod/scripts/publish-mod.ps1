@@ -5,6 +5,8 @@
 
 .DESCRIPTION
     0. Stops when a dependency in manifest.json is not published on Thunderstore (scripts/check-dependencies.ps1).
+    0.1 Checks that every package of the team on Thunderstore has the AI Generated category and is publicly listed
+        (scripts/check-ai-category.ps1); problems become audit items.
     1. Validates mod files (manifest.json, README.md, icon.png).
     2. Auto-generates a 256x256 thumbnail if icon.png is missing or default placeholder.
     3. Promotes ## [Unreleased] changelog section to ## [X.Y.Z] - YYYY-MM-DD.
@@ -79,6 +81,24 @@ if (Test-Path $dependencyCheck) {
     }
 } else {
     $dependencyNotes.Add("No scripts/check-dependencies.ps1: update the RepoKit submodule so the dependency check can run.")
+}
+
+# 1.2 AI Generated audit (non-blocking): every package of the team on Thunderstore, not only this mod, must carry the
+# ai-generated category and be publicly listed; Thunderstore rejects these mods without it.
+$aiCheck = Join-Path $resolvedPath 'external/RepoKit/scripts/check-ai-category.ps1'
+if (-not (Test-Path $aiCheck)) {
+    $aiCheck = Join-Path $resolvedPath '../RepoKit/scripts/check-ai-category.ps1'
+}
+if (Test-Path $aiCheck) {
+    Write-Host "==> Checking the AI Generated category on every published package..." -ForegroundColor Cyan
+    $aiShell = if (Get-Command pwsh -ErrorAction SilentlyContinue) { 'pwsh' } else { 'powershell' }
+    $aiOutput = @(& $aiShell -NoProfile -ExecutionPolicy Bypass -File $aiCheck)
+    $aiOutput | ForEach-Object { Write-Host "    $_" }
+    foreach ($line in $aiOutput) {
+        if ($line -match '^(NO-AI|HIDDEN|UNVERIFIED)') { $dependencyNotes.Add("Published package $line") }
+    }
+} else {
+    $dependencyNotes.Add("No scripts/check-ai-category.ps1: update the RepoKit submodule so the AI Generated audit can run.")
 }
 
 # 2. Check / Generate Icon
